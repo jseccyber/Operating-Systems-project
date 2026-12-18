@@ -1,59 +1,152 @@
-# SOC 3010 Operating Systems — Term Project — Team 10
+# SOC 3010 Operating Systems — Term Project
+## Team 10 — Job Runner System
 
-A small job runner: a `client` submits shell commands to a `server`, which queues
-them and hands them to `worker` processes on other machines. The server keeps a
-journal (`jobs.log`) so that no accepted job is lost when it is killed and restarted.
+### 1. Project Overview
 
-## Team
+For this project, we developed a small job runner system where clients can send shell commands to a server. The server receives the jobs, places them in a queue, and assigns them to available worker processes running on other machines.
+
+The server also saves job information in a journal file called `jobs.log`. This helps the server recover accepted jobs if it stops unexpectedly and is started again.
+
+### 2. Team Members
 
 | Role | Member |
 |---|---|
-| Team leader | **<LEADER NAME>** |
+| Team leader | G'afforova Jasmin |
+| Team member | Ergasheva Shahzoda |
+| Team member | Choriyeva Sug'diyona |
 
-## Components and owners
+### 3. Components and Responsibilities
 
-A team of four declares all five components; the leader owns two.
+The project is divided into five main components. Responsibilities are shared among the three team members.
 
-| Component | Owner |
+| Component | Responsible member |
 |---|---|
 | Protocol and client | Ergasheva Shahzoda |
-| Scheduler and policy | <LEADER NAME> |
+| Scheduler and policy | Ergasheva Shahzoda |
 | Worker and limits | G'afforova Jasmin |
-| Durability and recovery | <LEADER NAME> |
+| Durability and recovery | G'afforova Jasmin |
 | Operations and report | Choriyeva Sug'diyona |
 
-(Replace `<LEADER NAME>` with the leader's name; the fourth member's name goes in
-place of one of the two components the leader does not keep.)
+Each member works on their assigned components. We also work together on testing and connecting all parts of the system.
 
-## Layout
+### 4. Project Structure
 
+```text
+Team10/
+│
+├── Makefile
+├── README.md
+├── report.pdf
+│
+├── src/
+│   ├── server.c
+│   ├── worker.c
+│   ├── client.c
+│   ├── protocol.h
+│   ├── net.h
+│   └── journal.h
+│
+└── tests/
+    ├── selfcheck.sh
+    ├── eight.sh
+    └── hygiene.sh
 ```
-Makefile        builds server, worker, client in the root
-README.md       this file
-report.pdf      the report (added before upload)
-src/            server.c worker.c client.c protocol.h  +  net.h, journal.h (given, unchanged)
-tests/          selfcheck.sh (rows 1–13), eight.sh, hygiene.sh
-```
 
-`jobs.log` and `out/` are created by the server at run time and are not committed.
+The `Makefile` is used to compile the server, worker, and client programs.
 
-## Build and run
+The `src/` directory contains the main source code and header files. The `tests/` directory contains scripts used to check the project.
 
-```
+The server creates `jobs.log` and the `out/` directory when it runs. These files are generated during execution and are not included in the Git repository.
+
+### 5. Building and Running
+
+To compile the project, run:
+
+```bash
 make
-./server 5000                      # server: listening on port 5000
-./worker <server-ip> 5000 [K]      # worker: connected to <server-ip>:5000, K=1
+```
+
+Start the server:
+
+```bash
+./server 5000
+```
+
+Start a worker:
+
+```bash
+./worker <server-ip> 5000 [K]
+```
+
+`K` specifies the number of job slots available to the worker.
+
+Submit a job:
+
+```bash
 ./client <server-ip> 5000 submit "echo hello" 10 [priority]
+```
+
+Check job status:
+
+```bash
 ./client <server-ip> 5000 status T10-1
-./client <server-ip> 5000 fetch  T10-1
+```
+
+Fetch the job output:
+
+```bash
+./client <server-ip> 5000 fetch T10-1
+```
+
+Cancel a job:
+
+```bash
 ./client <server-ip> 5000 cancel T10-1
 ```
 
-The server takes an optional second argument choosing the scheduling policy:
-`./server 5000 prio` (default: priority with aging), `fifo`, or `sjf`.
+### 6. Scheduling Policies
 
-## Self-check
+The server supports three scheduling policies.
 
+Start the server with the default policy:
+
+```bash
+./server 5000
 ```
-tests/selfcheck.sh      # runs rows 1–13 of the contract on 127.0.0.1
+
+Other available policies:
+
+```bash
+./server 5000 fifo
+./server 5000 sjf
+./server 5000 prio
 ```
+
+The policies determine the order in which submitted jobs are selected for execution. The default policy uses priority scheduling with aging.
+
+### 7. Testing
+
+We use the provided scripts to test the project.
+
+Run the main self-check:
+
+```bash
+tests/selfcheck.sh
+```
+
+This checks rows 1–13 of the project contract using the local machine (`127.0.0.1`).
+
+Additional tests:
+
+```bash
+tests/eight.sh
+tests/hygiene.sh
+```
+
+These scripts are used to check additional functionality and project hygiene.
+
+### 8. Submission
+
+The project submission includes the source code, Makefile, README, test scripts, and final report (`report.pdf`).
+
+All team members contribute to testing and integration to make sure the different components work together correctly.
