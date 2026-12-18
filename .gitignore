@@ -1,0 +1,8 @@
+server
+worker
+client
+jobs.log
+out/
+*.o
+tests/*.log
+tests/tmp/
